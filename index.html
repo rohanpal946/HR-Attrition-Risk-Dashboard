@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Analytics & Attrition Insights Dashboard |  People & Organisation</title>
+    <meta name="description" content="Strategic HR Analytics and Employee Attrition predictive dashboard by People & Organisation consulting practice.">
+    <!-- Premium Fonts -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body data-theme="dark">
+
+    <div class="dashboard-container">
+        
+        <!-- Sidebar Navigation and Global Filters -->
+        <aside class="sidebar">
+            <div class="brand-section" id="sidebar-brand">
+                <div class="brand-logo"></div>
+                <div class="brand-title-group">
+                    <h2 class="brand-name"></h2>
+                    <p class="brand-subtitle">HR Analytics & Strategy</p>
+                </div>
+            </div>
+            
+            <!-- Side Navigation Links -->
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-tab="tab-executive" id="nav-executive">
+                    <span class="nav-icon">📊</span>
+                    <span>Executive Summary</span>
+                </div>
+                <div class="nav-item" data-tab="tab-deepdive" id="nav-deepdive">
+                    <span class="nav-icon">🔍</span>
+                    <span>Attrition Deep-Dive</span>
+                </div>
+                <div class="nav-item" data-tab="tab-risk" id="nav-risk">
+                    <span class="nav-icon">🛡️</span>
+                    <span>Active Risk Explorer</span>
+                </div>
+                <div class="nav-item" data-tab="tab-recommendations" id="nav-recommendations">
+                    <span class="nav-icon">💡</span>
+                    <span>Strategic Interventions</span>
+                </div>
+            </nav>
+            
+            <!-- Sidebar Interactive Filters -->
+            <div class="filters-section">
+                <div class="filter-title">Interactive Filters</div>
+                
+                <!-- Department Filter -->
+                <div class="filter-group">
+                    <label class="filter-label" for="filter-department">Department</label>
+                    <select class="filter-select" id="filter-department">
+                        <option value="All">All Departments</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Research & Development">Research & Development</option>
+                        <option value="Human Resources">Human Resources</option>
+                    </select>
+                </div>
+                
+                <!-- Overtime Filter -->
+                <div class="filter-group">
+                    <label class="filter-label" for="filter-overtime">Overtime Status</label>
+                    <select class="filter-select" id="filter-overtime">
+                        <option value="All">All Workers</option>
+                        <option value="Yes">Works Overtime</option>
+                        <option value="No">No Overtime</option>
+                    </select>
+                </div>
+                
+                <!-- Gender Filter -->
+                <div class="filter-group">
+                    <label class="filter-label" for="filter-gender">Gender</label>
+                    <select class="filter-select" id="filter-gender">
+                        <option value="All">All Genders</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                
+                <!-- Work Life Balance Filter -->
+                <div class="filter-group">
+                    <label class="filter-label" for="filter-worklife">Work-Life Balance</label>
+                    <select class="filter-select" id="filter-worklife">
+                        <option value="All">All Ratings</option>
+                        <option value="1">1 - Poor</option>
+                        <option value="2">2 - Fair</option>
+                        <option value="3">3 - Good</option>
+                        <option value="4">4 - Excellent</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Dashboard Canvas Area -->
+        <main class="main-content">
+            
+            <!-- Header Banner -->
+            <header class="top-header">
+                <div class="page-title-group">
+                    <h1 id="main-title">HR Analytics Insights Dashboard</h1>
+                    <p id="main-subtitle"> Strategic People Consulting Work product</p>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle visual theme">
+                        <span id="theme-icon">☀️</span> <span id="theme-text">Light Mode</span>
+                    </button>
+                    <button class="reset-btn" id="reset-filters" aria-label="Reset all filters">Reset Filters</button>
+                </div>
+            </header>
+            
+            <div class="content-canvas">
+                
+                <!-- KPI Ribbon Block (Shared across most pages) -->
+                <section class="kpi-row" aria-label="Key Performance Indicators">
+                    <div class="kpi-card total-employees">
+                        <span class="kpi-label">Total Headcount</span>
+                        <span class="kpi-value" id="kpi-total-employees">1,480</span>
+                        <div class="kpi-trend">Organizational Base</div>
+                    </div>
+                    <div class="kpi-card active-employees">
+                        <span class="kpi-label">Active Force</span>
+                        <span class="kpi-value" id="kpi-active-employees">1,242</span>
+                        <div class="kpi-trend down">Retention Rate: 83.9%</div>
+                    </div>
+                    <div class="kpi-card total-attrition">
+                        <span class="kpi-label">Total Attrition</span>
+                        <span class="kpi-value" id="kpi-total-attrition">238</span>
+                        <div class="kpi-trend up">Cumulative Exits</div>
+                    </div>
+                    <div class="kpi-card attrition-rate">
+                        <span class="kpi-label">Attrition Rate</span>
+                        <span class="kpi-value" id="kpi-attrition-rate">16.1%</span>
+                        <div class="kpi-trend up" id="kpi-attrition-trend">Target threshold: &lt; 12%</div>
+                    </div>
+                    <div class="kpi-card monthly-income">
+                        <span class="kpi-label">Avg Monthly Pay</span>
+                        <span class="kpi-value" id="kpi-monthly-income">$6,503</span>
+                        <div class="kpi-trend">Average base salary</div>
+                    </div>
+                </section>
+                
+                <!-- ================= TAB 1: EXECUTIVE OVERVIEW ================= -->
+                <section class="tab-pane active" id="tab-executive" aria-label="Executive Summary tab">
+                    
+                    <!-- PwC Alert Section -->
+                    <article class="consulting-alert-card" id="consulting-alert">
+                        <div class="consulting-alert-icon">⚠️</div>
+                        <div class="consulting-alert-body">
+                            <h3>High Attrition Risk Identified (Strategic Advisory Alert)</h3>
+                            <p>Our analytics team has isolated <strong>two critical high-risk departments</strong>: <strong>Sales</strong> (attrition rate: <strong>20.67%</strong>) and <strong>Human Resources</strong> (attrition rate: <strong>19.05%</strong>). Strategic, targeted interventions are highly recommended to cap mandatory overtime and review salary structures for employees under $5k/month, which represents 68.5% of all attritions.</p>
+                        </div>
+                    </article>
+                    
+                    <!-- Executive Chart Grid -->
+                    <div class="charts-grid-2x2">
+                        <!-- Card 1: Attrition by Department -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div class="chart-title-group">
+                                    <h2>Attrition Rate by Department</h2>
+                                    <p>Exits vs Active Employees per sector</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-dept-attrition"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Card 2: Attrition by Tenure Bracket -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div class="chart-title-group">
+                                    <h2>Attrition Rate by Years at Company (Tenure)</h2>
+                                    <p>Identifying key departure timelines</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-tenure-attrition"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Card 3: Attrition by Salary Band -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div class="chart-title-group">
+                                    <h2>Headcount & Attrition by Salary Band</h2>
+                                    <p>Distribution of departures relative to monthly pay</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-salary-attrition"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Card 4: Performance vs Attrition -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div class="chart-title-group">
+                                    <h2>Performance Rating & High Performer Leakage</h2>
+                                    <p>Attrition rates among standard vs top talent</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-performance-attrition"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ================= TAB 2: ATTRITION DEEP-DIVE ================= -->
+                <section class="tab-pane" id="tab-deepdive" aria-label="Attrition Deep-Dive tab">
+                    <div class="charts-grid-1x2">
+                        <!-- Chart 1: Overtime Attrition Impact -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div class="chart-title-group">
+                                    <h2>Overtime Attrition Impact</h2>
+                                    <p>Comparing workers working overtime vs normal hours across departments</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-overtime-attrition"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Chart 2: Attrition by Education Field -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div class="chart-title-group">
+                                    <h2>Attrition by Education Field</h2>
+                                    <p>Attrition rates mapped to degree backgrounds</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-education-attrition"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="charts-grid-2x2">
+                        <!-- Chart 3: Satisfaction vs Attrition -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div class="chart-title-group">
+                                    <h2>Job & Environment Satisfaction Index</h2>
+                                    <p>Attrition rate correlation with satisfaction levels (1-Low to 4-Very High)</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-satisfaction-attrition"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Chart 4: Distance from Home vs Attrition -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div class="chart-title-group">
+                                    <h2>Distance From Home & Commute Impact</h2>
+                                    <p>Attrition distribution by miles of travel distance</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-distance-attrition"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ================= TAB 3: PROACTIVE RISK EXPLORER ================= -->
+                <section class="tab-pane" id="tab-risk" aria-label="Proactive Risk Explorer tab">
+                    
+                    <!-- Proactive Roster table -->
+                    <div class="risk-explorer-container">
+                        <div class="table-header-row">
+                            <div class="chart-title-group">
+                                <h2>Active Employee Attrition Risk Scorecard</h2>
+                                <p>Proactive retention engine listing currently active employees sorted by a computed composite Risk Score (Heuristics: Overtime + Low Tenure &lt; 2 yrs + Low Pay &lt; $5k)</p>
+                            </div>
+                            
+                            <!-- Search Engine -->
+                            <div class="search-wrapper">
+                                <span class="search-icon-svg">🔍</span>
+                                <input type="text" class="search-input" id="search-active-employees" placeholder="Search by Employee ID, Job Role, or Dept...">
+                            </div>
+                        </div>
+                        
+                        <!-- Responsive Scrollable Table -->
+                        <div class="table-responsive">
+                            <table class="risk-table" id="employee-risk-table">
+                                <thead>
+                                    <tr>
+                                        <th>Emp ID</th>
+                                        <th>Job Role</th>
+                                        <th>Department</th>
+                                        <th>Risk Category</th>
+                                        <th>Monthly Income</th>
+                                        <th>Overtime</th>
+                                        <th>Tenure</th>
+                                        <th>Work-Life Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="risk-table-body">
+                                    <!-- Dynamic rows loaded from app.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ================= TAB 4: TARGETED RECOMMENDATIONS ================= -->
+                <section class="tab-pane" id="tab-recommendations" aria-label="Targeted Recommendations tab">
+                    
+                    <div class="recommendations-container">
+                        
+                        <!-- PwC Recommended Actions -->
+                        <div class="interventions-list">
+                            
+                            <!-- Intervention 1 -->
+                            <article class="intervention-item sales-ot">
+                                <div class="intervention-icon">👔</div>
+                                <div class="intervention-content">
+                                    <span class="intervention-badge">High Risk Focus (Sales Dept)</span>
+                                    <h4>Overtime Compensation & Commision Review</h4>
+                                    <p>Sales Reps working overtime demonstrate an extreme <strong>37.98%</strong> attrition rate. Mandatory overtime hours should be capped and converted to elective, commission-leveraged projects. Additionally, review the base salaries of lower-tier sales associates earning under $5k/month.</p>
+                                    <div class="intervention-metrics">
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Target Segment</span>
+                                            <span class="metric-pill-value">Sales Overtime Workers</span>
+                                        </div>
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Key Catalyst</span>
+                                            <span class="metric-pill-value">Overtime Burnout</span>
+                                        </div>
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Success Indicator</span>
+                                            <span class="metric-pill-value">Sales Attrition &lt; 15%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            
+                            <!-- Intervention 2 -->
+                            <article class="intervention-item early-career">
+                                <div class="intervention-icon">🌱</div>
+                                <div class="intervention-content">
+                                    <span class="intervention-badge">Onboarding Focus (0-2 Yrs Tenure)</span>
+                                    <h4>Early Career structured Mentorship & Milestones</h4>
+                                    <p>Employees in their first two years have a **29.82%** attrition rate, representing nearly 43% of total organizational departures. Establish formal structured onboarding cohorts, direct mentor assignments with 2-year veteran managers, and milestone bonuses at 12 and 18 months.</p>
+                                    <div class="intervention-metrics">
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Target Segment</span>
+                                            <span class="metric-pill-value">New Hires &lt; 2 Yrs Tenure</span>
+                                        </div>
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Key Catalyst</span>
+                                            <span class="metric-pill-value">Role Disconnection</span>
+                                        </div>
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Success Indicator</span>
+                                            <span class="metric-pill-value">New Hire Exit Rate &lt; 18%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            
+                            <!-- Intervention 3 -->
+                            <article class="intervention-item talent-retention">
+                                <div class="intervention-icon">⭐</div>
+                                <div class="intervention-content">
+                                    <span class="intervention-badge">Top Talent Focus (Rating 4)</span>
+                                    <h4>Outstanding Performer Retention Program</h4>
+                                    <p>Outstanding performers (Rating 4) leave at the exact same rate as standard employees (16.30% vs 16.04%). Top performers must be incentivized via fast-tracked promotions, higher stock option grants (`StockOptionLevel` correlates heavily with low attrition), and performance-tied retention bonuses.</p>
+                                    <div class="intervention-metrics">
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Target Segment</span>
+                                            <span class="metric-pill-value">Performance Rating = 4</span>
+                                        </div>
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Key Catalyst</span>
+                                            <span class="metric-pill-value">Under-rewarded Effort</span>
+                                        </div>
+                                        <div class="metric-pill">
+                                            <span class="metric-pill-label">Success Indicator</span>
+                                            <span class="metric-pill-value">Top Talent Leakage &lt; 8%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        
+                        <!-- Interactive ROI Savings Calculator Card -->
+                        <aside class="roi-card">
+                            <div class="roi-title">
+                                <h3>Retention ROI Calculator</h3>
+                                <p>Quantify the financial savings of targeted strategic interventions based on estimated departure costs.</p>
+                            </div>
+                            
+                            <!-- Slider A: Target Retention Increase -->
+                            <div class="roi-slider-group">
+                                <div class="roi-slider-label">
+                                    <span>Attrition Reduced by</span>
+                                    <span id="slider-retention-val">25%</span>
+                                </div>
+                                <input type="range" class="roi-slider" id="slider-retention" min="5" max="100" step="5" value="25">
+                            </div>
+                            
+                            <!-- Slider B: Cost per exit -->
+                            <div class="roi-slider-group">
+                                <div class="roi-slider-label">
+                                    <span>Estimated Cost Per Exit</span>
+                                    <span id="slider-cost-val">$10,000</span>
+                                </div>
+                                <input type="range" class="roi-slider" id="slider-cost" min="1000" max="25000" step="1000" value="10000">
+                            </div>
+                            
+                            <!-- ROI Calculation Box -->
+                            <div class="roi-result-box">
+                                <span class="roi-result-label">Potential Financial Savings</span>
+                                <span class="roi-result-value" id="roi-savings-value">$595,000</span>
+                            </div>
+                            
+                            <p style="font-size: 0.7rem; color: var(--color-text-muted); line-height: 1.4;">
+                                *Financial saving calculated as: <code>Total Attrition Count * Attrition Reduction (%) * Estimated Cost per Exit</code>. Standard industry turnover costs sit at roughly 1.5x of the employee's base salary (factoring recruitment, training, and lost productivity).
+                            </p>
+                        </aside>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Script imports -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
